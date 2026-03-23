@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Unidad 7 – Seguridad Vehicular y Normas Ambientales</title>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@600;700;800;900&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e17;
+    --surface: #111827;
+    --card: #141e2e;
+    --accent: #60a5fa;
+    --accent2: #34d399;
+    --green: #34d399;
+    --red: #f87171;
+    --yellow: #fbbf24;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --radius: 18px;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font-family:'Lato',sans-serif; min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:24px 16px;
+    background-image: radial-gradient(ellipse at 0% 0%, rgba(96,165,250,0.08) 0%, transparent 50%), radial-gradient(ellipse at 100% 100%, rgba(52,211,153,0.06) 0%, transparent 50%);
+  }
+
+  .header { width:100%; max-width:700px; text-align:center; margin-bottom:28px; }
+  .unit-badge { display:inline-flex; align-items:center; gap:6px; background:linear-gradient(135deg, rgba(96,165,250,0.2), rgba(52,211,153,0.2)); border:1px solid rgba(96,165,250,0.3); color:var(--accent); font-weight:700; font-size:0.75rem; letter-spacing:2px; text-transform:uppercase; padding:5px 16px; border-radius:30px; margin-bottom:12px; }
+  .header h1 { font-family:'Urbanist',sans-serif; font-size:2.2rem; color:#fff; font-weight:900; }
+  .header p { color:var(--muted); font-size:0.9rem; margin-top:5px; }
+  .hex-progress { display:flex; justify-content:center; gap:8px; margin-top:16px; }
+  .hex { width:38px; height:38px; background:rgba(96,165,250,0.08); border:1.5px solid rgba(96,165,250,0.15); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:0.75rem; font-weight:800; color:var(--muted); transition:all 0.3s; }
+  .hex.active { background:rgba(96,165,250,0.15); border-color:var(--accent); color:var(--accent); }
+  .hex.done { background:rgba(52,211,153,0.15); border-color:var(--green); color:var(--green); }
+
+  .quiz-card { background:var(--card); border-radius:var(--radius); padding:32px; width:100%; max-width:700px; border:1px solid rgba(96,165,250,0.1); box-shadow:0 8px 50px rgba(0,0,0,0.6); animation:slideIn 0.35s ease; }
+  @keyframes slideIn{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+  .q-counter { font-size:0.78rem; font-weight:700; color:var(--accent); letter-spacing:2px; text-transform:uppercase; margin-bottom:8px; }
+  .q-type-badge { display:inline-block; font-size:0.72rem; font-weight:700; letter-spacing:1px; text-transform:uppercase; padding:4px 12px; border-radius:20px; margin-bottom:14px; background:rgba(96,165,250,0.08); color:var(--accent); border:1px solid rgba(96,165,250,0.2); }
+  .q-text { font-family:'Urbanist',sans-serif; font-size:1.15rem; font-weight:800; line-height:1.4; margin-bottom:24px; color:#fff; }
+
+  /* CHECKLIST INTERACTIVE */
+  .checklist { display:flex; flex-direction:column; gap:8px; margin-bottom:16px; }
+  .check-item { background:var(--surface); border:1.5px solid rgba(96,165,250,0.1); border-radius:11px; padding:12px 16px; display:flex; align-items:center; gap:12px; cursor:pointer; transition:all 0.2s; }
+  .check-item:hover { border-color:rgba(96,165,250,0.3); }
+  .check-item.checked { border-color:var(--green); background:rgba(52,211,153,0.07); }
+  .check-box { width:22px; height:22px; border-radius:6px; border:2px solid rgba(96,165,250,0.3); display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:all 0.2s; font-size:0.8rem; }
+  .check-item.checked .check-box { background:var(--green); border-color:var(--green); }
+  .check-label { font-size:0.92rem; font-weight:600; }
+  .btn-check-list { margin-top:14px; width:100%; padding:13px; background:rgba(96,165,250,0.1); border:1.5px solid var(--accent); color:var(--accent); font-family:'Lato',sans-serif; font-size:0.95rem; font-weight:700; border-radius:11px; cursor:pointer; text-transform:uppercase; letter-spacing:0.5px; transition:all 0.2s; }
+  .btn-check-list:hover { background:rgba(96,165,250,0.18); }
+
+  /* CARD FLIP */
+  .cards-flip { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .flip-card { perspective:600px; height:100px; cursor:pointer; }
+  .flip-inner { position:relative; width:100%; height:100%; transition:transform 0.5s; transform-style:preserve-3d; }
+  .flip-card.flipped .flip-inner { transform:rotateY(180deg); }
+  .flip-front, .flip-back { position:absolute; width:100%; height:100%; backface-visibility:hidden; border-radius:13px; display:flex; align-items:center; justify-content:center; padding:12px; text-align:center; }
+  .flip-front { background:var(--surface); border:2px solid rgba(96,165,250,0.12); font-size:1.8rem; }
+  .flip-back { background:rgba(96,165,250,0.1); border:2px solid var(--accent); transform:rotateY(180deg); font-size:0.8rem; font-weight:700; color:var(--accent); }
+  .flip-hint { font-size:0.75rem; color:var(--muted); text-align:center; margin-bottom:14px; }
+
+  /* OPTIONS */
+  .options { display:flex; flex-direction:column; gap:10px; }
+  .option { background:var(--surface); border:1.5px solid rgba(96,165,250,0.1); border-radius:12px; padding:14px 18px; cursor:pointer; font-size:0.96rem; font-weight:600; color:var(--text); transition:all 0.2s; display:flex; align-items:center; gap:12px; }
+  .option:hover:not(.disabled) { border-color:var(--accent); background:rgba(96,165,250,0.06); transform:translateX(5px); }
+  .option.correct { border-color:var(--green); background:rgba(52,211,153,0.08); color:var(--green); }
+  .option.wrong { border-color:var(--red); background:rgba(248,113,113,0.08); color:var(--red); }
+  .option.disabled { cursor:default; }
+  .opt-dot { width:28px; height:28px; border-radius:7px; background:rgba(96,165,250,0.1); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:0.8rem; color:var(--accent); flex-shrink:0; }
+
+  /* TF */
+  .tf-options { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .tf-btn { background:var(--surface); border:2px solid rgba(96,165,250,0.1); border-radius:16px; padding:28px 16px; cursor:pointer; font-family:'Urbanist',sans-serif; font-size:1.05rem; font-weight:800; text-align:center; transition:all 0.25s; }
+  .tf-btn .tf-icon { font-size:2.8rem; display:block; margin-bottom:8px; }
+  .tf-btn.true-btn:hover:not(.disabled) { border-color:var(--green); background:rgba(52,211,153,0.07); color:var(--green); }
+  .tf-btn.false-btn:hover:not(.disabled) { border-color:var(--red); background:rgba(248,113,113,0.07); color:var(--red); }
+  .tf-btn.correct { border-color:var(--green); background:rgba(52,211,153,0.1); color:var(--green); }
+  .tf-btn.wrong { border-color:var(--red); background:rgba(248,113,113,0.1); color:var(--red); }
+
+  .feedback { margin-top:18px; padding:14px 18px; border-radius:12px; font-size:0.92rem; font-weight:600; line-height:1.5; display:none; }
+  .feedback.show { display:block; animation:fadeIn 0.3s; }
+  .feedback.correct { background:rgba(52,211,153,0.07); border:1px solid rgba(52,211,153,0.3); color:var(--green); }
+  .feedback.wrong { background:rgba(248,113,113,0.07); border:1px solid rgba(248,113,113,0.3); color:#fca5a5; }
+  @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+
+  .btn-next { margin-top:20px; width:100%; padding:15px; background:linear-gradient(135deg, var(--accent), var(--accent2)); color:#0a0e17; font-family:'Lato',sans-serif; font-size:1rem; font-weight:700; border:none; border-radius:12px; cursor:pointer; letter-spacing:0.5px; text-transform:uppercase; display:none; transition:all 0.2s; }
+  .btn-next:hover { opacity:0.9; transform:translateY(-2px); box-shadow:0 6px 20px rgba(96,165,250,0.3); }
+  .btn-next.show { display:block; }
+
+  .results { text-align:center; width:100%; max-width:700px; }
+  .results-card { background:var(--card); border-radius:var(--radius); padding:42px 32px; border:1px solid rgba(96,165,250,0.12); box-shadow:0 8px 50px rgba(0,0,0,0.6); }
+  .score-big4 { font-family:'Urbanist',sans-serif; font-size:5rem; font-weight:900; color:var(--accent); line-height:1; }
+  .score-sub4 { font-size:0.9rem; color:var(--muted); margin-bottom:16px; }
+  .res-title { font-family:'Urbanist',sans-serif; font-size:2rem; font-weight:900; color:#fff; margin-bottom:8px; }
+  .res-msg { color:var(--muted); font-size:0.97rem; margin-bottom:28px; line-height:1.6; }
+  .btn-restart { background:linear-gradient(135deg, var(--accent), var(--accent2)); color:#0a0e17; border:none; padding:14px 36px; border-radius:12px; font-family:'Lato',sans-serif; font-size:1rem; font-weight:700; cursor:pointer; text-transform:uppercase; transition:all 0.2s; }
+  .btn-restart:hover { opacity:0.9; transform:translateY(-2px); }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="unit-badge">🔧 Unidad 7</div>
+  <h1>Seguridad Vehicular y Normas Ambientales</h1>
+  <p>Revisión técnica · Pre-ruta · Emisiones · Cinturón</p>
+  <div class="hex-progress">
+    <div class="hex active" id="hex0">1</div>
+    <div class="hex" id="hex1">2</div>
+    <div class="hex" id="hex2">3</div>
+    <div class="hex" id="hex3">4</div>
+    <div class="hex" id="hex4">5</div>
+  </div>
+</div>
+
+<div class="quiz-card" id="quizCard"></div>
+<div class="results hidden" id="resultsScreen"></div>
+
+<script>
+const questions = [
+  {
+    type: 'checklist',
+    counter: 'Pregunta 1 de 5',
+    badge: '✔️ Checklist Pre-Ruta',
+    question: 'Antes de iniciar una ruta, un conductor Tipo E realiza su verificación. ¿Cuáles de estos ítems SÍ forman parte del protocolo oficial de verificación pre-ruta?',
+    items: [
+      { label: '🛢️ Nivel de aceite del motor y líquido de frenos', correct: true },
+      { label: '🎵 Conectar el Bluetooth del camión con el celular', correct: false },
+      { label: '🔦 Luces: bajas, altas, direccionales y de freno', correct: true },
+      { label: '🏋️ Activar el modo sport del motor para mejor rendimiento', correct: false },
+      { label: '🔄 Presión y estado de todos los neumáticos', correct: true },
+      { label: '📄 Documentos al día: licencia, SOAT, matrícula, RTV', correct: true }
+    ],
+    correctItems: [0, 2, 4, 5],
+    feedback: '✅ Los ítems correctos son: aceite/líquido de frenos, luces, neumáticos y documentos. También incluye: espejos, bocina, limpiabrisas, estado de la carga y el propio estado físico del conductor.'
+  },
+  {
+    type: 'multiple',
+    counter: 'Pregunta 2 de 5',
+    badge: '📅 Revisión Técnica Vehicular',
+    question: '¿Con qué periodicidad deben realizarse la Revisión Técnica Vehicular (RTV) los vehículos de carga pesada en Ecuador?',
+    options: [
+      'Anualmente, igual que todos los demás vehículos particulares',
+      'Cada dos años, según el Reglamento General de la LOTTTSV',
+      'Semestralmente — cada 6 meses, por ser vehículos de uso intensivo',
+      'Cada 3 meses para vehículos de más de 10 toneladas de PBV'
+    ],
+    correct: 2,
+    feedback: '✅ ¡Correcto! Los vehículos de carga pesada deben realizarse la RTV SEMESTRALMENTE (cada 6 meses). Un vehículo sin RTV vigente NO puede circular legalmente y será retenido con multa.'
+  },
+  {
+    type: 'truefalse',
+    counter: 'Pregunta 3 de 5',
+    badge: '✅ Verdadero o Falso',
+    question: 'El cinturón de seguridad es obligatorio para el conductor del vehículo pesado, pero es OPCIONAL para el copiloto que viaja en la cabina.',
+    correct: false,
+    feedback: '❌ FALSO. El cinturón es OBLIGATORIO para el conductor Y para todos los ocupantes del vehículo, incluyendo el copiloto. En vehículos Tipo E: conductor y copiloto deben usar cinturón SIEMPRE. La sanción incluye multa y reducción de puntos.'
+  },
+  {
+    type: 'multiple',
+    counter: 'Pregunta 4 de 5',
+    badge: '🌿 Normas ambientales',
+    question: '¿Qué significa cuando un vehículo diésel expulsa HUMO NEGRO visible al acelerar?',
+    options: [
+      'Normal en motores diésel de alta potencia con carga máxima',
+      'Indica combustión incompleta: el motor está en mal estado y necesita revisión',
+      'El vehículo está usando combustible de bajo octanaje inadecuado para el motor',
+      'El motor está funcionando en modo de "regeneración" del filtro de partículas'
+    ],
+    correct: 1,
+    feedback: '✅ ¡Correcto! El humo negro indica COMBUSTIÓN INCOMPLETA. Es señal de que el motor está en mal estado. Además, es motivo de retención en controles de tránsito. Un motor bien mantenido contamina menos y consume menos combustible.'
+  },
+  {
+    type: 'multiple',
+    counter: 'Pregunta 5 de 5',
+    badge: '🛡️ Seguridad activa vs pasiva',
+    question: '¿Cuál de estas afirmaciones define correctamente la diferencia entre seguridad ACTIVA y seguridad PASIVA?',
+    options: [
+      'Activa = equipos visibles del exterior; Pasiva = sistemas internos electrónicos',
+      'Activa = responsabilidad del conductor; Pasiva = responsabilidad de la empresa',
+      'Activa = PREVIENE que ocurra el accidente (frenos ABS, dirección); Pasiva = REDUCE consecuencias cuando ya ocurrió (cinturón, airbag)',
+      'Activa = aplica durante la conducción; Pasiva = aplica solo en estacionamiento'
+    ],
+    correct: 2,
+    feedback: '✅ ¡Correcto! La seguridad ACTIVA previene accidentes (frenos ABS, neumáticos, dirección asistida). La seguridad PASIVA reduce las consecuencias si ya ocurrió el accidente (cinturón, airbags, barras de protección). Ambas son igualmente importantes.'
+  }
+];
+
+let current = 0, score = 0, answered = false;
+let selectedChecks = [];
+
+function updateHex() {
+  for (let i = 0; i < 5; i++) {
+    const h = document.getElementById(`hex${i}`);
+    if (i < current) h.className = 'hex done';
+    else if (i === current) h.className = 'hex active';
+    else h.className = 'hex';
+  }
+}
+
+function render() {
+  const q = questions[current];
+  answered = false;
+  selectedChecks = [];
+  updateHex();
+  const card = document.getElementById('quizCard');
+  let html = `<div class="q-counter">${q.counter}</div><div class="q-type-badge">${q.badge}</div><div class="q-text">${q.question}</div>`;
+
+  if (q.type === 'checklist') {
+    html += `<div class="checklist" id="checkArea">`;
+    q.items.forEach((item, i) => {
+      html += `<div class="check-item" onclick="toggleCheck(${i})" id="chk${i}">
+        <div class="check-box" id="chkbox${i}"></div>
+        <div class="check-label">${item.label}</div>
+      </div>`;
+    });
+    html += `</div><button class="btn-check-list" onclick="checkChecklist()">✔ VERIFICAR SELECCIÓN</button>`;
+  } else if (q.type === 'multiple') {
+    const lets = ['A','B','C','D'];
+    html += `<div class="options">`;
+    q.options.forEach((o, i) => html += `<div class="option" onclick="checkAns(${i})" id="opt${i}"><div class="opt-dot">${lets[i]}</div>${o}</div>`);
+    html += `</div>`;
+  } else if (q.type === 'truefalse') {
+    html += `<div class="tf-options">
+      <div class="tf-btn true-btn" onclick="checkTF(true)" id="tfTrue"><span class="tf-icon">✅</span>VERDADERO</div>
+      <div class="tf-btn false-btn" onclick="checkTF(false)" id="tfFalse"><span class="tf-icon">❌</span>FALSO</div>
+    </div>`;
+  }
+
+  html += `<div class="feedback" id="feedbackBox"></div>
+    <button class="btn-next" id="btnNext" onclick="nextQ()">${current < questions.length - 1 ? '→ SIGUIENTE' : '🏁 VER RESULTADOS'}</button>`;
+  card.innerHTML = html;
+}
+
+function toggleCheck(i) {
+  if (answered) return;
+  const item = document.getElementById(`chk${i}`);
+  const box = document.getElementById(`chkbox${i}`);
+  if (item.classList.contains('checked')) {
+    item.classList.remove('checked');
+    box.textContent = '';
+    selectedChecks = selectedChecks.filter(x => x !== i);
+  } else {
+    item.classList.add('checked');
+    box.textContent = '✓';
+    selectedChecks.push(i);
+  }
+}
+
+function checkChecklist() {
+  if (answered) return; answered = true;
+  const q = questions[current];
+  const correct = q.correctItems;
+  const sel = [...selectedChecks].sort().join(',');
+  const exp = [...correct].sort().join(',');
+  const ok = sel === exp;
+  if (ok) score++;
+  document.querySelectorAll('.check-item').forEach((el, i) => {
+    el.style.cursor = 'default';
+    if (correct.includes(i)) { el.style.borderColor = 'var(--green)'; el.style.background = 'rgba(52,211,153,0.07)'; }
+    else if (selectedChecks.includes(i)) { el.style.borderColor = 'var(--red)'; el.style.background = 'rgba(248,113,113,0.07)'; }
+  });
+  document.querySelector('.btn-check-list').style.display = 'none';
+  showFB(ok, q.feedback);
+}
+
+function checkAns(sel) {
+  if (answered) return; answered = true;
+  const q = questions[current];
+  const ok = sel === q.correct;
+  if (ok) score++;
+  document.querySelectorAll('.option').forEach(e => e.classList.add('disabled'));
+  document.getElementById(`opt${sel}`).classList.add(ok ? 'correct' : 'wrong');
+  if (!ok) document.getElementById(`opt${q.correct}`).classList.add('correct');
+  showFB(ok, q.feedback);
+}
+
+function checkTF(val) {
+  if (answered) return; answered = true;
+  const q = questions[current];
+  const ok = val === q.correct;
+  if (ok) score++;
+  ['tfTrue','tfFalse'].forEach(id => document.getElementById(id).classList.add('disabled'));
+  document.getElementById(val ? 'tfTrue' : 'tfFalse').classList.add(ok ? 'correct' : 'wrong');
+  if (!ok) document.getElementById(q.correct ? 'tfTrue' : 'tfFalse').classList.add('correct');
+  showFB(ok, q.feedback);
+}
+
+function showFB(ok, text) {
+  const fb = document.getElementById('feedbackBox');
+  fb.className = `feedback show ${ok ? 'correct' : 'wrong'}`;
+  fb.innerHTML = text;
+  document.getElementById('btnNext').classList.add('show');
+}
+
+function nextQ() {
+  current++;
+  if (current >= questions.length) showResults();
+  else render();
+}
+
+function showResults() {
+  for (let i = 0; i < 5; i++) document.getElementById(`hex${i}`).className = 'hex done';
+  document.getElementById('quizCard').classList.add('hidden');
+  const pct = Math.round((score / questions.length) * 100);
+  const msg = pct === 100 ? '🏆 ¡Excelente! Conoces a fondo la seguridad vehicular y las normas ambientales.' :
+              pct >= 80 ? '🎯 ¡Muy bien! Gran conocimiento técnico del vehículo.' :
+              pct >= 60 ? '📚 Bien. Repasa el protocolo de pre-ruta y la periodicidad de la RTV.' :
+              '🔄 Revisa la Unidad 7. El protocolo de pre-ruta y la RTV son obligaciones del conductor Tipo E.';
+  document.getElementById('resultsScreen').classList.remove('hidden');
+  document.getElementById('resultsScreen').innerHTML = `
+    <div class="results-card">
+      <div class="score-big4">${score}/${questions.length}</div>
+      <div class="score-sub4">${pct}% de respuestas correctas</div>
+      <div class="res-title">Resultado Final</div>
+      <div class="res-msg">${msg}</div>
+      <button class="btn-restart" onclick="restart()">↺ Intentar de nuevo</button>
+    </div>`;
+}
+function restart() {
+  current = 0; score = 0;
+  document.getElementById('quizCard').classList.remove('hidden');
+  document.getElementById('resultsScreen').classList.add('hidden');
+  render();
+}
+render();
+</script>
+</body>
+</html>
